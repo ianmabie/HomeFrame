@@ -1,3 +1,1 @@
-package android.content;
-/** Host constructor only; keeps Activity assignable to Android UI Context types. */
-public class Context { public Context() {} }
+package android.content; public class Context {private final android.content.res.Resources resources=new android.content.res.Resources(); public Context(){} public android.content.res.Resources getResources(){return resources;}}

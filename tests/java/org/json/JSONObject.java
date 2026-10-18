@@ -3,7 +3,7 @@ import java.util.*;
 /** Small host JSON implementation; production sync/cache algorithms remain unmodified. */
 public class JSONObject {
     final Map<String, Object> values = new LinkedHashMap<>();
-    public JSONObject() {}
+    public int length(){return values.size();} public JSONObject getJSONObject(String k){return (JSONObject)get(k);} public double getDouble(String k){return ((Number)get(k)).doubleValue();} public JSONObject() {}
     public JSONObject(String text) { values.putAll(((JSONObject) new Parser(text).parse()).values); }
     public JSONObject put(String key, Object value) { values.put(key, value); return this; }
     public Object get(String key) { if (!values.containsKey(key)) throw new IllegalArgumentException(key); return values.get(key); }
@@ -54,7 +54,7 @@ public class JSONObject {
             int start = at; while (at < text.length() && ",]} \t\r\n".indexOf(text.charAt(at)) == -1) at++;
             String token = text.substring(start, at);
             if (token.equals("true")) return true; if (token.equals("false")) return false; if (token.equals("null")) return null;
-            return Long.parseLong(token);
+            if(token.contains("."))return Double.parseDouble(token);return Long.parseLong(token);
         }
         String string() {
             need('"'); StringBuilder result = new StringBuilder();

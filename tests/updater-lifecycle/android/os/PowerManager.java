@@ -1,0 +1,1 @@
+package android.os;public class PowerManager {public static final int PARTIAL_WAKE_LOCK=1; public WakeLock newWakeLock(int n,String s){return new WakeLock();}public class WakeLock {boolean held;public void acquire(long t){held=true;}public boolean isHeld(){return held;}public void release(){held=false;}}}

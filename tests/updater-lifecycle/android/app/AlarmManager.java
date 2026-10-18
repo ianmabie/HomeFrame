@@ -1,0 +1,1 @@
+package android.app; public class AlarmManager {public static final int ELAPSED_REALTIME_WAKEUP=2;public void setExactAndAllowWhileIdle(int t,long v,PendingIntent p){} }

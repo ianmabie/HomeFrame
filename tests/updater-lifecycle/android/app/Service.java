@@ -1,0 +1,1 @@
+package android.app;public class Service extends android.content.Context {public static final int START_STICKY=1,START_NOT_STICKY=2;public void onCreate(){}public void onDestroy(){}public void stopSelf(){}public void startForeground(int n,Notification v){} }

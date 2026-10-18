@@ -2,40 +2,31 @@
 
 A working custom launcher for a humblestead PF1007L photo frame, plus a persistent Mac gateway that lets Hermes push content. The frame has a default clock and agent card; swipe between those and added text, photo, or HTML cards. New pushes can immediately select a card. Cached content works offline.
 
-**Handoff for Hermes:** start with [docs/HERMES_HANDOFF.md](docs/HERMES_HANDOFF.md). On the existing Mac, the gateway and Android app are already installed. You can push content immediately without rebuilding, installing software, or enabling debugging.
+## Version 1.9 / code 10 source
 
-## Open LAN pushes and other Mac profiles
+This version adds a small local clock at the upper right of fullscreen photos while navigation is hidden, plus a fixed one-hour return from Cookbook or Meal Plan to Photos after no user input. It preserves display Auto/Lock/manual rotation, per-photo rotation and Fit/Fill, adaptive recipes, and the existing brightness settings. See [clock and recipe return behavior](docs/RELEASE_1_9.md) and [earlier display features](docs/RELEASE_1_8.md). Installation and publication require separate verification.
 
-At Ian's request, token-free pushes are enabled for `192.168.1.0/24` and loopback. From any Mac profile, use `/usr/bin/python3 -B /Users/Shared/HermesFrameClient/framectl.py status` or its text/image/JSON commands. From another LAN device, use `POST http://192.168.1.128:8765/push` without an Authorization header, or `framectl.py --url http://192.168.1.128:8765 ...` from a clone. See [docs/LAN_PUSH.md](docs/LAN_PUSH.md) for commands and configuration. No token copies or sudo installer are needed for shell-e.
+**Handoff for Hermes:** start with [docs/HERMES_HANDOFF.md](docs/HERMES_HANDOFF.md). Configure a gateway and client for your own installation before pushing content.
 
-Any admitted device can add or overwrite cards in this mode. The gateway checks the actual socket source IP against configured CIDRs. Saved frame reads remain authenticated. Deletion requires loopback plus an owner token or a granted delete-only profile token; `shell-e` now has a grant and can use the shared client’s `remove CARD_ID` command. The owner-run service must remain running while profiles switch.
+## Optional LAN pushes
 
-## Working installation, as of October 13, 2026
+Token-free pushes are an opt-in configuration for operator-selected source CIDRs and loopback. From a clone, use `python3 -B framectl.py --url http://GATEWAY_HOST:8765 status` or its text/image/JSON commands. See [docs/LAN_PUSH.md](docs/LAN_PUSH.md) for configuration and access limits.
 
-| Component | Verified state |
-| --- | --- |
-| Frame | PF1007L, Allwinner A33, Android 6.0.1 / API 23, 1280 × 800 landscape |
-| Original software | AiMOR 6.0.78; firmware `YHK.F-null-A33-1001-D1024-PF1007L-321-OS-AIMOR.0.20260113` |
-| Custom app | Package `com.ian.frame`; installed and launches as HOME after reboot |
-| Mac | User `ian`, host `ian-mini-m6`, LAN IP `192.168.1.128` |
-| Gateway | `http://192.168.1.128:8765`, poll interval 3 seconds |
-| Last reported frame IP | `192.168.1.35`, deck revision 33, reported by parent October 14; not queried by this implementation. `.34` is stale |
-| Live service | `com.ian.hermes-frame`, a per-user macOS LaunchAgent |
-| Latest handed-off content | Photo pair and three combined recipe preview cards; obsolete standalone samples removed. Not queried live during this implementation |
-| Wireless ADB | Used successfully before reboot; port 5555 currently closed |
-| Hermes runtime | Not located in process list, Spotlight, or common installation paths; no direct Hermes configuration changed |
+Any admitted device can add or overwrite cards in this mode. The gateway checks the actual socket source IP against configured CIDRs. Frame reads remain authenticated. Deletion requires loopback plus an owner token or a separately granted delete-only profile token. Keep the gateway service running for new content.
 
-The live gateway's data is authoritative. A clone does not contain its private credentials or saved photos. `status` confirms recent polling, not an on-screen rendering acknowledgement.
+## Supported platform
+
+The target is PF1007L / Allwinner A33, Android 6.0.1 / API 23, with a 1280 × 800 landscape panel. The application package is `com.ian.frame`. Gateway addressing, installed software, content, HOME selection and debugging transport state must be checked independently for each installation. `status` confirms recent polling, not an on-screen rendering acknowledgement.
 
 ## Push from Hermes on this Mac
 
 Use Hermes's shell/command execution tool. Python's standard library is enough:
 
 ```sh
-/usr/bin/python3 -B "/Users/ian/Library/Application Support/HermesFrame/framectl.py" status
-/usr/bin/python3 -B "/Users/ian/Library/Application Support/HermesFrame/framectl.py" text "Dinner plan" "Pasta at 7. Remember the basil."
-/usr/bin/python3 -B "/Users/ian/Library/Application Support/HermesFrame/framectl.py" image "/absolute/path/photo.jpg" --id photo --title "A moment worth keeping"
-/usr/bin/python3 -B "/Users/ian/Library/Application Support/HermesFrame/framectl.py" text "Weather" "Add your forecast here" --id weather --no-focus
+/usr/bin/python3 -B "./framectl.py" status
+/usr/bin/python3 -B "./framectl.py" text "Dinner plan" "Pasta at 7. Remember the basil."
+/usr/bin/python3 -B "./framectl.py" image "/absolute/path/photo.jpg" --id photo --title "A moment worth keeping"
+/usr/bin/python3 -B "./framectl.py" text "Weather" "Add your forecast here" --id weather --no-focus
 ```
 
 - `text` updates card `hermes` by default. `image` defaults to card `image`.
@@ -48,7 +39,7 @@ Use Hermes's shell/command execution tool. Python's standard library is enough:
 For example:
 
 ```sh
-/usr/bin/python3 -B "/Users/ian/Library/Application Support/HermesFrame/framectl.py" json /absolute/path/to/examples/note.json
+/usr/bin/python3 -B "./framectl.py" json /absolute/path/to/examples/note.json
 ```
 
 ```json
@@ -69,9 +60,9 @@ Supported types: `clock`, `text`, `image`, `html`. Images use the `image` field 
 
 Limits: 20 cards; 8 MiB per image; 12 MiB HTTP push payload; title 200 characters; body 16,000; eyebrow 80; HTML 100,000. The app also limits the complete state response to 2 MiB, so keep a multi-card HTML deck well below that. Images are stored separately and do not inflate the state JSON.
 
-## No-scroll previews and accepted weekly replacement
+## Rendered previews and accepted weekly replacement
 
-The handed-off preview state is a paired photo card and three combined recipe previews, each with its photo, ingredients, and method on one landscape image. Obsolete standalone recipe samples were removed. These are previews, not an accepted weekly menu. This implementation did not query or modify the live frame.
+Use the renderer to prepare paired photo cards and combined recipe previews with photo, ingredients and method on one landscape image. Keep personal sources and rendered previews outside Git.
 
 `render_cards.py` provides portable `collage` and `recipe` commands. Install Pillow, reportlab, and PyMuPDF into a Python environment (see `requirements-render.txt`). Pass your own paths; no personal images, names, meal-plan sources, or generated media are bundled. Keep inputs, outputs, manifests, acceptance records, and publisher ledgers outside git, or under ignored `local-assets/`.
 
@@ -104,32 +95,32 @@ Image paths resolve relative to the manifest. All files are read, decoded, and v
 "$PYTHON" -B approved_week.py /private/path/week.json --ledger /private/path/publisher-ledger.json
 ```
 
-Weekly drafts are **not published until Ian accepts the specific menu**. After acceptance, the operator supplies an explicit record containing the dry-run digest:
+Weekly drafts are **not published until the owner accepts the specific menu**. After acceptance, the operator supplies an explicit record containing the dry-run digest:
 
 ```json
 {
   "approved": true,
-  "accepted_by": "Ian",
+  "accepted_by": "OWNER_NAME",
   "week": "2026-10-19",
   "sha256": "DIGEST_FROM_DRY_RUN",
-  "source_message": "ACTUAL_CONVERSATION_REFERENCE / ACCEPTING_MESSAGE_REFERENCE: Ian's acceptance of this exact menu"
+  "source_message": "ACTUAL_CONVERSATION_REFERENCE / ACCEPTING_MESSAGE_REFERENCE: the owner's acceptance of this exact menu"
 }
 ```
 
-This is a placeholder example, not an approval. `source_message` is required and must be a nonempty string citing the actual conversation message in which Ian accepted this exact menu and rendered content; replace the placeholder with that message's reference. Optional session metadata (for example, `session_id`) may accompany it but cannot substitute for `source_message`. The tool rejects missing, blank, or non-string citations; the operator must verify the cited message's acceptance.
+This is a placeholder example, not an approval. The publisher also requires its fixed acceptance identity: replace `OWNER_NAME` with the exact identity required by the reviewed implementation. `source_message` is required and must be a nonempty string citing the actual conversation message in which the owner accepted this exact menu and rendered content; replace the placeholder with that message's reference. Optional session metadata (for example, `session_id`) may accompany it but cannot substitute for `source_message`. The tool rejects missing, blank, or non-string citations; the operator must verify the cited message's acceptance.
 
-The tool does not create acceptance records or infer acceptance. Its SHA-256 covers length-prefixed exact manifest bytes followed by length-prefixed image bytes in manifest order. Editing any manifest byte or image invalidates approval. The record is an operator-provided assertion of Ian's acceptance, not an identity/signature verification system.
+The tool does not create acceptance records or infer acceptance. Its SHA-256 covers length-prefixed exact manifest bytes followed by length-prefixed image bytes in manifest order. Editing any manifest byte or image invalidates approval. The record is an operator-provided assertion of the owner's acceptance, not an identity/signature verification system.
 
 ```sh
 # Still a dry-run; no SSH, writes, or ledger mutation:
 "$PYTHON" -B approved_week.py /private/path/week.json --ledger /private/path/publisher-ledger.json \
   --approval /private/path/accepted.json
-# Only run after Ian has accepted that exact menu and rendered content:
+# Only run after the owner has accepted that exact menu and rendered content:
 "$PYTHON" -B approved_week.py /private/path/week.json --ledger /private/path/publisher-ledger.json \
   --approval /private/path/accepted.json --identity-file /private/path/ssh-identity --apply
 ```
 
-Apply uses subprocess argv and JSON stdin through SSH as `shell-e@ian-mini-m6.local` (`--host shell-e@HOST` can select an existing SSH hostname), invoking `/usr/bin/python3 -B /Users/Shared/HermesFrameClient/framectl.py`. Optional `--identity-file /private/path/ssh-identity` passes the caller's path as a separate `ssh -i` argument; omit it to use SSH's configured identity selection. The publisher does not read the identity file. The existing client handles its own permissions; the publisher never loads or copies credentials. No app, gateway, API, or authentication changes are needed.
+Apply uses subprocess argv and JSON stdin through SSH. Select an authorized destination with `--host REQUIRED_ACCOUNT@REMOTE_HOST`; the account must satisfy the publisher's validation. The shared client path is defined by the publisher. Configure these for your installation before use. Optional `--identity-file /private/path/ssh-identity` passes a caller-supplied path as a separate `ssh -i` argument; omit it to use SSH's configured identity selection. The publisher does not read the identity file. The client handles its own permissions.
 
 Every new card is sent with `focus:false`, and its returned ID/revision is checked. Only after all writes succeed does cleanup remove previous managed IDs recorded in the persistent publisher ledger but absent from the new manifest. On the first successful approved publication it also removes exactly `sample-recipe-1`, `sample-recipe-2`, and `sample-recipe-3` (already absent is harmless). Photos, the clock, and all untracked IDs are preserved. Never delete the prior week before uploading its replacement. The existing 20-card limit still applies; if there is no room, publication stops without pre-deleting cards.
 
@@ -139,15 +130,15 @@ After successful writes/cleanup, the publisher checks for a later `last_poll` an
 
 ## Everyday operation
 
-Swipe left/right or tap page indicators. Long-press **FRAME** at the top left to edit the source address or open **Original photos**. The custom app currently uses `http://192.168.1.128:8765`. Keep this Mac awake on the same LAN for new content; cached cards and the clock remain available otherwise. If the Mac's IP changes, update the source address in that menu. A DHCP reservation for the Mac is useful; do not assume the frame's randomized MAC will stay fixed.
+Swipe left/right or tap page indicators. Long-press **FRAME** at the top left to edit the source address or open **Original photos**. Set the source to `http://GATEWAY_HOST:8765`. Keep the gateway awake on the same network for new content; cached cards and the clock remain available otherwise. If the gateway address changes, update the source. A DHCP reservation can help; verify addressing for your installation.
 
-Original AiMOR and its OTA updater remain installed, but were disabled to make the custom app the sole HOME launcher. **Original photos** uses the frame's existing `su` to re-enable both and launch AiMOR. This path was tested before the final reboot. Returning to AiMOR can affect which launcher starts afterward; see [wireless access and recovery](docs/WIRELESS_ACCESS.md).
+**Original photos** attempts to re-enable AiMOR and its updater through the device's `su` and launch AiMOR. Verify package availability, privileges and HOME selection for your device. See [wireless access and recovery](docs/WIRELESS_ACCESS.md).
 
-## Cookbook library (source implementation; awaiting owner deployment)
+## Cookbook library (version 1.8 source)
 
-The native landscape app has visible **Photos / This Week / Cookbook** navigation. Photos retains the clock, photos, notes and preview cards; This Week selects existing `dinner-week` and `recipe-mon..sun` IDs. Those IDs and the deck remain unchanged. Cookbook is a separate collection of up to 50 recipes and never consumes the deck's 20-card allowance. Choosing a cookbook recipe opens its detail; it does not add a weekly dinner or approve a menu. The weekly acceptance workflow above remains required.
+The adaptive app has visible **Photos / Meal Plan / Cookbook** navigation. Photos retains the clock, photos, notes and preview cards; This Week selects existing `dinner-week` and `recipe-mon..sun` IDs. Those IDs and the deck remain unchanged. Cookbook is a separate collection of up to 50 recipes and never consumes the deck's 20-card allowance. Choosing a cookbook recipe opens its detail; it does not add a weekly dinner or approve a menu. The weekly acceptance workflow above remains required.
 
-Cookbook offers a category selector, eight photo/title tiles per page, page buttons and horizontal swipes. Recipe detail displays the renderer's complete 1280 × 800 photo-left/ingredients-and-method-right image without scrolling, with Library and previous/next buttons. Category, minutes, servings, note, photo credit and the representative-photo label are rendered into each detail. Source URLs and adaptation metadata remain in the offline index; the app never loads those websites. The **FRAME** long-press / **Original photos** escape remains available in every tab. Photo/weekly selections are retained across tab changes and saved for restart; the startup tab remains Photos.
+Cookbook offers a category selector, eight photo/title tiles per page, page buttons and horizontal swipes. Recipe detail displays the photo alongside the full native recipe text in landscape, and above it in portrait. Text starts at 18sp, grows when space allows, and uses explicit pages only for overflow. Ingredients, method, notes, credit and metadata remain available. Library and previous/next recipe controls remain separate from text paging. Source URLs and adaptation metadata remain in the offline index; the app never loads those websites. The **FRAME** long-press / **Original photos** escape remains available in every tab. Photo/weekly selections are retained across tab changes and saved for restart; the startup tab remains Photos.
 
 Supply your own private catalog as either a list or `{"recipes": [...]}`. The render command requires **exactly 50** unique recipes, each with `id`, `title`, `category`, `minutes` (estimated integer 10–35), `servings` (3), `ingredients` (1–18 quantified strings), `steps` (3–5 strings), `note`, `photo` (relative path under `photos/`), `photo_credit`, `photo_source_url`, `photo_representative` (true), `source_urls` (1–10 HTTP/HTTPS attribution URLs), and `original_or_adapted` (nonempty attribution/adaptation description). Each ingredient must include a numeric quantity; express salt/oil/seasonings explicitly too. Bounds are in [cookbook.py](cookbook.py). Typography stays fixed: overflow, unsupported glyphs, excessive asset size or credit overflow fail with the recipe ID. Review actual images before any import.
 
@@ -156,10 +147,10 @@ PYTHON=/absolute/path/to/python-with-render-deps
 "$PYTHON" -B render_cards.py cookbook /private/path/catalog.json \
   --output /private/path/cookbook-rendered-v1
 # Dry-run: validates every manifest entry and image before any network calls.
-"$PYTHON" -B framectl.py --url http://192.168.1.128:8765 cookbook-import \
+"$PYTHON" -B framectl.py --url http://GATEWAY_HOST:8765 cookbook-import \
   /private/path/cookbook-rendered-v1/manifest.json
 # After source/content review and owner deployment, when publication is authorized:
-"$PYTHON" -B framectl.py --url http://192.168.1.128:8765 cookbook-import \
+"$PYTHON" -B framectl.py --url http://GATEWAY_HOST:8765 cookbook-import \
   /private/path/cookbook-rendered-v1/manifest.json --apply
 ```
 
@@ -186,7 +177,7 @@ Hermes shell tool → framectl.py → loopback POST /push → Mac gateway
                          native Android cards + private offline cache
 ```
 
-`gateway.py` runs a threaded Python HTTP server, persists cards in `data/state.json`, and saves images by SHA-256 in `data/media/`. Writes normally use a separate token and loopback client; the explicitly enabled public-push mode also accepts token-free LAN and loopback pushes. The frame reads state/media with a read-only token embedded at build time. The APK keeps its own state and image cache in app-private storage.
+`gateway.py` runs a threaded Python HTTP server, persists cards in `data/state.json`, and saves images by SHA-256 in `data/media/`. Writes normally use a separate token and loopback client; the explicitly enabled public-push mode also accepts token-free LAN and loopback pushes. The frame reads state/media with a read-only token retained in device-private preferences (blank-token update builds reuse it). The APK keeps its own state and image cache in app-private storage.
 
 The gateway binds IPv4 `0.0.0.0:8765` for LAN reads. Transport is HTTP on the local network; bearer tokens and media are not encrypted in transit. `/health` is unauthenticated and returns only `{"ok":true}`. State/media require read authentication. `/push` and `/status` allow token-free configured LAN access when public-push mode is enabled; `/cards/ID` requires a local owner or delete-only profile credential. Do not publish this service to the internet or include local token values in prompts, logs, or commits.
 
@@ -195,7 +186,7 @@ The gateway binds IPv4 `0.0.0.0:8765` for LAN reads. Transport is HTTP on the lo
 | File | Purpose |
 | --- | --- |
 | `android/src/com/ian/frame/MainActivity.java` | Native cards, gestures, polling, caching, recovery menu |
-| `android/AndroidManifest.xml` | HOME/LAUNCHER intent, API 23, landscape activity |
+| `android/AndroidManifest.xml` | HOME/LAUNCHER intent, API 23, user-selected orientation |
 | `gateway.py` | Persistent authenticated content API |
 | `framectl.py` | Hermes-friendly text/image/JSON/status/remove client |
 | `render_cards.py` | Portable EXIF-correct photo pairs and fixed-layout recipe images |
@@ -220,24 +211,11 @@ The gateway binds IPv4 `0.0.0.0:8765` for LAN reads. Transport is HTTP on the lo
 
 In authenticated mode the header is `Authorization: Bearer <token>`. Token-free public LAN pushes omit it. The owner-installed CLI reads its private config automatically; using it avoids handling tokens manually. Success from `/push` means content was accepted and persisted. There is no frame receipt/render acknowledgement endpoint yet.
 
-## Existing Mac: clone and continue development
+## Continue development with an existing gateway
 
-Live files are at `~/Library/Application Support/HermesFrame/`; LaunchAgent is `~/Library/LaunchAgents/com.ian.hermes-frame.plist`. The original development checkout is:
+Clone into a new checkout. Preserve the gateway's private configuration, credentials and runtime data outside Git. The standard per-user service directory is `~/Library/Application Support/HermesFrame/`; its LaunchAgent label is `com.ian.hermes-frame`. These are program conventions, not observations of an owner's installation.
 
-```text
-/Users/ian/Documents/Codex/2026-10-12/i-need-help-with-a-new/frame-project
-```
-
-After cloning into a new folder, preserve the current read/write tokens when rebuilding for this frame:
-
-```sh
-mkdir -p data
-chmod 700 data
-cp "$HOME/Library/Application Support/HermesFrame/data/config.json" data/config.json
-chmod 600 data/config.json
-```
-
-Do not run `init_config.py` for the existing installation. Do not copy stale checkout state over the live data. `deploy_gateway.py` preserves an existing live `data/` directory and restarts an already registered service. Run it only when intentionally deploying gateway/client changes:
+Do not run `init_config.py` over an existing installation. `deploy_gateway.py` preserves an existing service data directory and restarts a registered service; run it only when deploying reviewed gateway/client changes:
 
 ```sh
 /usr/bin/python3 -B deploy_gateway.py
@@ -245,11 +223,11 @@ launchctl print "gui/$(id -u)/com.ian.hermes-frame"
 /usr/bin/python3 -B "$HOME/Library/Application Support/HermesFrame/framectl.py" status
 ```
 
-The service uses `/usr/bin/python3`; that interpreter was available and tested on this Mac. Logs: `gateway.log` and `gateway-error.log` in the live directory. Stop/start deliberately with `launchctl bootout` / `bootstrap`; avoid launching a second gateway on port 8765. Redeploying only gateway code does not require ADB.
+The service uses `/usr/bin/python3`. Logs are `gateway.log` and `gateway-error.log` in its service directory. Stop/start deliberately with `launchctl bootout` / `bootstrap`; avoid a second gateway on port 8765. Gateway-only updates do not require ADB.
 
 ## Fresh installation
 
-This section is for a different device or a fresh gateway, not the working frame:
+For a fresh gateway:
 
 ```sh
 /usr/bin/python3 -B init_config.py --frame-url http://YOUR_MAC_LAN_IP:8765
@@ -262,7 +240,7 @@ The initializer creates ignored `data/config.json` with `port`, `frame_url`, `re
 
 Install a JDK 17 and Android SDK platform/build tools. [Android's build-tools documentation](https://developer.android.com/tools/releases/build-tools) describes the SDK layout; [Azul](https://www.azul.com/downloads/?version=java-17-lts&package=jdk) provides the JDK used here. Tested toolchain: Zulu 17.0.20.1 on Apple Silicon, Android build-tools 34.0.0 and platform `android-34-ext12`; app min/target SDK remains 23.
 
-On the current Mac, downloaded tools are still in `/private/tmp/frame-wireless/build-tools`. The default build uses that tree and its bundled JDK. Temporary tools can disappear; SDK/JDK binaries are not in the repository.
+Set `FRAME_SDK_ROOT` and `JAVA_HOME` for your installed SDK and JDK. The build also supports its legacy temporary tool layout; inspect the build configuration before use. SDK/JDK binaries are excluded from the repository.
 
 ```sh
 /usr/bin/python3 -B build.py
@@ -278,7 +256,7 @@ export JAVA_HOME="/absolute/path/to/jdk/Contents/Home"
 
 The build discovers `platforms/**/android.jar` and `build-tools/**/aapt2`, or the temporary tree's `android-platform` / `android-tools` layout. Keep one selected toolchain in that root for deterministic selection. Output is `android/build/frame.apk`; `apksigner verify` runs automatically.
 
-**Use the existing owner signing key.** `build.py` never generates a key and refuses a signed build when the original key is missing. Use `--keystore /owner/original/project/android/build/frame.keystore` and `--config /owner/live/data/config.json` from the owner's session; do not copy/read owner secrets through shell-e. The default ignored paths still work in the original project. `--unsigned` creates `android/build/aligned.apk` for source review when SDK/config are available; it cannot update the existing frame. Signed builds verify and print certificate fingerprints, which the owner must compare with the previously verified installed build. Uninstalling to bypass a mismatch deletes settings/cache; avoid it. Build output and generated `BuildConfig.java` contain the read token and stay excluded from Git.
+**Use the existing owner signing key.** `build.py` never generates a key and refuses a signed build when the original key is missing. Use `--keystore /owner/original/project/android/build/frame.keystore` and `--config /owner/live/data/config.json` from the owner's session; keep signing material within the authorized signing environment. The build supports default ignored config/key locations; confirm them for your checkout. `--unsigned` creates `android/build/aligned.apk` for source review when SDK/config are available; it cannot update the existing frame. Signed builds verify and print certificate fingerprints, which the owner must compare with the previously verified installed build. Uninstalling to bypass a mismatch deletes settings/cache; avoid it. Build output and generated `BuildConfig.java` contain the read token and stay excluded from Git.
 
 Once wireless ADB has been re-enabled and verified, install with `adb -s CURRENT_FRAME_IP:5555 install -r android/build/frame.apk`. Full steps and current limitations are in [docs/WIRELESS_ACCESS.md](docs/WIRELESS_ACCESS.md).
 
@@ -292,15 +270,15 @@ Once wireless ADB has been re-enabled and verified, install with `adb -s CURRENT
 
 Use the rendering-dependency Python above for the full suite. Card tests use temporary generated solid images and a fake subprocess client; they never contact SSH or the frame. Tests cover rendering overflow, uncropped EXIF photo pairs, acceptance mismatch, dry-run isolation, preservation, partial failures, weekly cleanup, later polling, API authentication, delete-only scope and revocation, shared-client profile selection and credential routing, clock protection, focus/upsert/persistence, rejection without state mutation, image byte round-trip, credential file permissions/non-overwrite, protocol fragmentation, malformed messages, heartbeat handling, login gating, and peer restriction. Loopback/socket tests need local networking permitted.
 
-Device checks already performed: native app launch, live text push, swipe navigation, Original photos recovery, signed APK verification, and startup after reboot. The latest photo update was accepted and the frame subsequently polled; it has not been visually confirmed through a new screenshot since ADB closed.
+Host tests do not establish physical rendering, HOME behavior, transport closure or device acceptance. Verify those separately for each deployment.
 
 ## Follow-up work
 
-1. Locate/configure Hermes's actual runtime, then expose the installed CLI as its frame tool or skill.
+1. Configure your agent runtime to expose the client as a frame tool or skill.
 2. Decide the desired default content (weather, calendar, reminders, family photos, or another deck).
 3. Add render acknowledgements and user-friendly delivery errors if stronger confirmation is needed.
 4. Add image orientation as a card/display option, and validate on the frame.
 5. Add owner-controlled gateway media cleanup; the Android cache now prunes obsolete images, while unreferenced gateway uploads remain on disk.
-6. Consider encrypted transport and durable addressing if deployment extends beyond this trusted LAN; open LAN push mode is an explicit user preference.
+6. Consider encrypted transport and durable addressing if deployment extends beyond this trusted LAN; open LAN push mode is opt-in.
 
-Personal photos, live tokens, router credentials, signing keys, binary backups, generated APKs, and local previews are excluded. Verified local boot/recovery backups are limited partition backups, not a complete device image. No boot/system partition was flashed.
+Personal photos, live tokens, router credentials, signing keys, binary backups, generated APKs, and local previews are excluded. Any boot/recovery backups are private operator artifacts, not repository contents or evidence of a current device state.

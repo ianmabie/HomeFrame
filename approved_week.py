@@ -12,6 +12,7 @@ import re
 import subprocess
 import time
 
+from weekly_layout import validate_descriptor
 from PIL import Image
 
 MANAGED = {'dinner-week'} | {'recipe-'+day for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
@@ -74,9 +75,15 @@ def prepare(manifest_path):
                 raise ValueError('Each rendered image must be 1280x800 PNG/JPEG/WebP')
             mime = {'PNG': 'png', 'JPEG': 'jpeg', 'WEBP': 'webp'}[image.format]
             image.load()
+        layout = card.get('layout')
+        body = ''
+        if layout is not None:
+            validate_descriptor(layout, content, 1280, 800)
+            body = json.dumps({'frame_layout': layout}, separators=(',', ':'), allow_nan=False)
+            if len(body) > 16000: raise ValueError('Layout metadata too large')
         digest.update(len(content).to_bytes(8, 'big') + content)
         payloads.append({'card': {'id': ident, 'type': 'image', 'title': '',
-                                  'image': 'data:image/'+mime+';base64,'+base64.b64encode(content).decode()},
+                                  'body': body, 'image': 'data:image/'+mime+';base64,'+base64.b64encode(content).decode()},
                          'focus': False})
         ids.append(ident)
     if 'dinner-week' not in ids or len(ids) < 2:

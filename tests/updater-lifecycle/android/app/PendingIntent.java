@@ -1,0 +1,1 @@
+package android.app;public class PendingIntent {public static final int FLAG_UPDATE_CURRENT=134217728;public static PendingIntent getActivity(android.content.Context c,int n,android.content.Intent i,int f){return new PendingIntent();}public static PendingIntent getService(android.content.Context c,int n,android.content.Intent i,int f){return new PendingIntent();}}

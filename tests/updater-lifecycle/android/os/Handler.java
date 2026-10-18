@@ -1,0 +1,1 @@
+package android.os;public class Handler {public boolean postDelayed(Runnable r,long d){return true;}public void removeCallbacks(Runnable r){} }

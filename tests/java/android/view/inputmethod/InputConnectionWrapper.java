@@ -1,0 +1,4 @@
+package android.view.inputmethod;public class InputConnectionWrapper implements InputConnection {
+ private final InputConnection target;public InputConnectionWrapper(InputConnection t,boolean mutable){target=t;}
+ public boolean commitText(CharSequence s,int p){return target.commitText(s,p);}public boolean setComposingText(CharSequence s,int p){return target.setComposingText(s,p);}public boolean deleteSurroundingText(int b,int a){return target.deleteSurroundingText(b,a);}public boolean sendKeyEvent(android.view.KeyEvent e){return target.sendKeyEvent(e);}public boolean performEditorAction(int a){return target.performEditorAction(a);}
+}

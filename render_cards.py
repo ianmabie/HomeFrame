@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Render portable 1280x800 image cards; no private assets or paths are embedded."""
+import hashlib
+from weekly_layout import descriptor
 import argparse
 import io
 import json
@@ -37,7 +39,7 @@ def collage(left, right):
     return result
 
 
-def recipe(data, photo_path):
+def recipe(data, photo_path, layout_breaks=None):
     """Fixed readable typography. Overflow is an error, never an auto-shrink."""
     for key in ('title', 'ingredients', 'steps'):
         if not data.get(key):
@@ -73,6 +75,8 @@ def recipe(data, photo_path):
         if top-height < floor:
             raise ValueError('Recipe overflow: shorten text or split the recipe; font sizes stay fixed')
         p.drawOn(c, x, top-height)
+        if layout_breaks is not None and x == 466:
+            layout_breaks.append(H-(top-height)+2)
         return top-height
 
     if data.get('credit'):
@@ -97,6 +101,8 @@ def recipe(data, photo_path):
             for line in block.get('lines', []):
                 for span in line['spans']:
                     a, b, d, e = span['bbox']
+                    if hasattr(layout_breaks,'runs'):
+                        layout_breaks.runs.append(dict(x0=a,y0=b,x1=d,y1=e,size=span['size']))
                     if not (0 <= a <= d <= W and 0 <= b <= e <= H):
                         raise ValueError('Recipe overflow: text extends outside the card')
         pix = doc[0].get_pixmap(alpha=False)
@@ -182,11 +188,13 @@ def main():
             if not isinstance(data, dict):
                 raise ValueError('Recipe JSON must be an object')
             path = a.photo or a.json.parent / data['photo']
-            image = recipe(data, path)
+            from weekly_layout import LayoutMetrics
+            layout_breaks = LayoutMetrics()
+            image = recipe(data, path, layout_breaks)
         a.output.parent.mkdir(parents=True, exist_ok=True)
         image.save(a.output, **({'quality': 95} if a.output.suffix.lower() != '.png' else {}))
         manifest = {'week': a.week, 'cards': [{'id': a.id, 'path': str(a.output.resolve()),
-                                             'title': '', 'focus': False}]}
+                                             'title': '', 'focus': False, **({'layout': descriptor(a.output.read_bytes(), W, H, layout_breaks)} if a.command == 'recipe' else {})}]}
         if a.manifest:
             a.manifest.write_text(json.dumps(manifest, indent=2)+'\n')
         print(json.dumps(manifest))

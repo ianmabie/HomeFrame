@@ -3,6 +3,7 @@ import argparse,os,subprocess,zipfile,json,shutil
 from pathlib import Path
 root=Path(__file__).resolve().parent
 p=argparse.ArgumentParser(description='Build API 23 frame APK; never creates a signing key')
+p.add_argument('--out',type=Path,help='Build artifact directory (default android/build)')
 p.add_argument('--unsigned',action='store_true',help='Build aligned unsigned APK for source review only')
 p.add_argument('--config',type=Path,default=root/'data/config.json',help='Existing private build configuration')
 p.add_argument('--keystore',type=Path,default=root/'android/build/frame.keystore',help='Existing owner signing key')
@@ -18,7 +19,7 @@ try:
  if not javac.is_file():raise FileNotFoundError('javac')
 except (StopIteration,FileNotFoundError):
  raise SystemExit('Build tools missing. Set FRAME_SDK_ROOT to an Android SDK containing platforms and build-tools, and JAVA_HOME to a JDK 17. See README.md.')
-app=root/'android';out=app/'build';out.mkdir(exist_ok=True)
+app=root/'android';out=(a.out or app/'build').expanduser().resolve();out.mkdir(parents=True,exist_ok=True)
 if not a.unsigned and not a.keystore.is_file():
  raise SystemExit('Existing signing key missing. Owner must use --keystore with the original key. No new key was generated. Use --unsigned for a non-installable review build.')
 if not a.config.is_file():raise SystemExit('Existing build config missing. Owner must supply --config; do not regenerate live tokens.')

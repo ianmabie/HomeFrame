@@ -1,0 +1,1 @@
+package android.graphics.drawable; public class BitmapDrawable extends Drawable {final android.graphics.Bitmap bitmap;public BitmapDrawable(android.graphics.Bitmap b){super(b.getWidth(),b.getHeight());bitmap=b;}public android.graphics.Bitmap getBitmap(){return bitmap;}}

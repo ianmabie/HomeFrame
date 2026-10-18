@@ -1,0 +1,527 @@
+{
+  "7c7106dbc1ba43a1fd9b2270f51266b24a2f62e51b65cdd895bc39807f9bbaca": {
+    "asset": "recipe-wed.png",
+    "width": 1280,
+    "height": 800,
+    "panels": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 450,
+        "height": 730,
+        "kind": "photo",
+        "min_text_px": 0
+      },
+      {
+        "x": 0,
+        "y": 730,
+        "width": 450,
+        "height": 70,
+        "kind": "text",
+        "min_text_px": 15
+      },
+      {
+        "x": 450,
+        "y": 0,
+        "width": 830,
+        "height": 116,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 116,
+        "width": 830,
+        "height": 138,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 254,
+        "width": 830,
+        "height": 36,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 290,
+        "width": 830,
+        "height": 100,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 390,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 520,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 650,
+        "width": 830,
+        "height": 150,
+        "kind": "text",
+        "min_text_px": 20
+      }
+    ],
+    "verified_blank_boundaries": [
+      116,
+      254,
+      290,
+      390,
+      520,
+      650
+    ]
+  },
+  "d1605b34654b3786c645774e70e90d4237c7cde2700de6af0852a448e95a2a4e": {
+    "asset": "recipe-sun.png",
+    "width": 1280,
+    "height": 800,
+    "panels": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 450,
+        "height": 730,
+        "kind": "photo",
+        "min_text_px": 0
+      },
+      {
+        "x": 0,
+        "y": 730,
+        "width": 450,
+        "height": 70,
+        "kind": "text",
+        "min_text_px": 15
+      },
+      {
+        "x": 450,
+        "y": 0,
+        "width": 830,
+        "height": 116,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 116,
+        "width": 830,
+        "height": 168,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 284,
+        "width": 830,
+        "height": 35,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 319,
+        "width": 830,
+        "height": 128,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 447,
+        "width": 830,
+        "height": 132,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 579,
+        "width": 830,
+        "height": 100,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 679,
+        "width": 830,
+        "height": 121,
+        "kind": "text",
+        "min_text_px": 20
+      }
+    ],
+    "verified_blank_boundaries": [
+      116,
+      284,
+      319,
+      447,
+      579,
+      679
+    ]
+  },
+  "a46812d0c16220a10361126360ce253f56d5c305982c8db228bc274175763267": {
+    "asset": "recipe-thu.png",
+    "width": 1280,
+    "height": 800,
+    "panels": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 450,
+        "height": 730,
+        "kind": "photo",
+        "min_text_px": 0
+      },
+      {
+        "x": 0,
+        "y": 730,
+        "width": 450,
+        "height": 70,
+        "kind": "text",
+        "min_text_px": 15
+      },
+      {
+        "x": 450,
+        "y": 0,
+        "width": 830,
+        "height": 116,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 116,
+        "width": 830,
+        "height": 168,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 284,
+        "width": 830,
+        "height": 35,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 319,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 449,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 579,
+        "width": 830,
+        "height": 100,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 679,
+        "width": 830,
+        "height": 121,
+        "kind": "text",
+        "min_text_px": 20
+      }
+    ],
+    "verified_blank_boundaries": [
+      116,
+      284,
+      319,
+      449,
+      579,
+      679
+    ]
+  },
+  "ebd33c5e68cb73375999fce509966313d3ba6fc1dcb29f8132d9e843c252b100": {
+    "asset": "recipe-sat.png",
+    "width": 1280,
+    "height": 800,
+    "panels": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 450,
+        "height": 730,
+        "kind": "photo",
+        "min_text_px": 0
+      },
+      {
+        "x": 0,
+        "y": 730,
+        "width": 450,
+        "height": 70,
+        "kind": "text",
+        "min_text_px": 15
+      },
+      {
+        "x": 450,
+        "y": 0,
+        "width": 830,
+        "height": 116,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 116,
+        "width": 830,
+        "height": 168,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 284,
+        "width": 830,
+        "height": 35,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 319,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 449,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 579,
+        "width": 830,
+        "height": 100,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 679,
+        "width": 830,
+        "height": 121,
+        "kind": "text",
+        "min_text_px": 20
+      }
+    ],
+    "verified_blank_boundaries": [
+      116,
+      284,
+      319,
+      449,
+      579,
+      679
+    ]
+  },
+  "c5e66608f1c1b13f67f0420283d61589b02410153efd0de70881634a33abe5c1": {
+    "asset": "dinner-week.png",
+    "width": 1280,
+    "height": 800,
+    "panels": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 450,
+        "height": 260,
+        "kind": "photo",
+        "min_text_px": 0
+      },
+      {
+        "x": 0,
+        "y": 260,
+        "width": 450,
+        "height": 30,
+        "kind": "text",
+        "min_text_px": 15
+      },
+      {
+        "x": 450,
+        "y": 0,
+        "width": 830,
+        "height": 117,
+        "kind": "text",
+        "min_text_px": 21
+      },
+      {
+        "x": 450,
+        "y": 117,
+        "width": 830,
+        "height": 290,
+        "kind": "text",
+        "min_text_px": 21
+      },
+      {
+        "x": 450,
+        "y": 407,
+        "width": 830,
+        "height": 91,
+        "kind": "text",
+        "min_text_px": 21
+      },
+      {
+        "x": 450,
+        "y": 498,
+        "width": 830,
+        "height": 87,
+        "kind": "text",
+        "min_text_px": 21
+      },
+      {
+        "x": 450,
+        "y": 585,
+        "width": 830,
+        "height": 215,
+        "kind": "text",
+        "min_text_px": 21
+      },
+      {
+        "x": 0,
+        "y": 290,
+        "width": 450,
+        "height": 200,
+        "kind": "text",
+        "min_text_px": 21
+      },
+      {
+        "x": 0,
+        "y": 490,
+        "width": 450,
+        "height": 310,
+        "kind": "text",
+        "min_text_px": 21
+      }
+    ],
+    "verified_blank_boundaries": [
+      117,
+      407,
+      498,
+      585
+    ],
+    "verified_left_boundaries": [
+      260,
+      290,
+      490
+    ]
+  },
+  "03795040d98be40519f47481e41f0d60ac0f60b2ec65cdd018a440e27bae5efb": {
+    "asset": "recipe-mon.png",
+    "width": 1280,
+    "height": 800,
+    "panels": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 450,
+        "height": 730,
+        "kind": "photo",
+        "min_text_px": 0
+      },
+      {
+        "x": 0,
+        "y": 730,
+        "width": 450,
+        "height": 70,
+        "kind": "text",
+        "min_text_px": 15
+      },
+      {
+        "x": 450,
+        "y": 0,
+        "width": 830,
+        "height": 116,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 116,
+        "width": 830,
+        "height": 168,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 284,
+        "width": 830,
+        "height": 35,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 319,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 449,
+        "width": 830,
+        "height": 100,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 549,
+        "width": 830,
+        "height": 130,
+        "kind": "text",
+        "min_text_px": 20
+      },
+      {
+        "x": 450,
+        "y": 679,
+        "width": 830,
+        "height": 121,
+        "kind": "text",
+        "min_text_px": 20
+      }
+    ],
+    "verified_blank_boundaries": [
+      116,
+      284,
+      319,
+      449,
+      549,
+      679
+    ]
+  }
+}

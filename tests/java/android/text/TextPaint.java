@@ -1,0 +1,1 @@
+package android.text;public class TextPaint extends android.graphics.Paint {public float size;public TextPaint(int n){super(n);}public void setTextSize(float f){size=f;}public void setColor(int c){}public android.graphics.Typeface setTypeface(android.graphics.Typeface t){return t;}}

@@ -1,0 +1,1 @@
+package android.text.format;public class DateFormat {public static boolean twentyFour;public static java.text.DateFormat getTimeFormat(android.content.Context c){return new java.text.SimpleDateFormat(twentyFour?"HH:mm":"h:mm a",java.util.Locale.US);}}

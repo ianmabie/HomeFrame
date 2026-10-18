@@ -1,0 +1,1 @@
+package android.content.pm;public class PackageManager {public static final int GET_SIGNATURES=64;public static int installed=5;public PackageInfo getPackageInfo(String p,int f){PackageInfo i=new PackageInfo();i.versionCode=installed;return i;}}

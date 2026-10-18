@@ -2,9 +2,9 @@
 
 ## Final parent verification — October 14, 2026
 
-The final transaction-race patch was independently approved with no security or logic findings. Parent reran **54 root tests, 4 protocol tests, all 13 executable production-cache regressions and the navigation harness** successfully, then rebuilt the real API 23 unsigned APK successfully. All 50 actual catalog recipes rendered; local HTTP import/readback verified all 100 detail/thumbnail references and unchanged weekly deck. These final results supersede the historical sandbox blockers below. Signing, physical installation, router changes and device visual/offline checks have not occurred; original-key owner access remains required. Runtime catalog/media and APKs are excluded from Git.
+The final transaction-race patch was independently approved with no security or logic findings. Parent reran **54 root tests, 4 protocol tests, all 13 executable production-cache regressions and the navigation harness** successfully, then rebuilt the real API 23 unsigned APK successfully. All 50 actual catalog recipes rendered; local HTTP import/readback verified all 100 detail/thumbnail references and unchanged weekly deck. These final results supersede the historical sandbox blockers below. Runtime catalog/media and APKs are excluded from Git. These are historical source/host validation facts and make no owner deployment claim.
 
-Date: October 14, 2026. Current review task is on `cookbook-tab` (parent-supplied branch context). Source changes remain local for review. No commit, push, live deployment, live content change, router change, wireless debugging enablement, sudo, partition operation or signing-key generation occurred.
+Date: October 14, 2026. Historical source and host validation report.
 
 ## Delivered source
 
@@ -27,13 +27,13 @@ Date: October 14, 2026. Current review task is on `cookbook-tab` (parent-supplie
 
 ## Cache and publication behavior
 
-The gateway stores `data/cookbook.json` separately from `data/state.json`, and cookbook PNGs in `data/cookbook-assets/`. The stable revision is derived from canonical manifest content; same content/key reordering does not increment it or the deck revision. Every referenced image is checked before authoritative replacement. Read/index/download endpoints use the existing read token. Write endpoints use the existing push guard, including the already authorized source-subnet mode; delete-only tokens retain their existing scope. No internet endpoint, source-URL fetch, new credential or wider network admission was added.
+The gateway stores `data/cookbook.json` separately from `data/state.json`, and cookbook PNGs in `data/cookbook-assets/`. The stable revision is derived from canonical manifest content; same content/key reordering does not increment it or the deck revision. Every referenced image is checked before authoritative replacement. Read/index/download endpoints use the existing read token. Write endpoints use the existing push guard, including optional configured source-subnet mode; delete-only tokens retain their existing scope. No internet endpoint, source-URL fetch, new credential or wider network admission was added.
 
 Android caches index/thumbnails/details in private files. It verifies all new assets before fsync/renaming the new index; failed sync leaves the previous complete library. It displays at most eight thumbnails or one detail/card, sampling to bounded dimensions with RGB565 preferred. Detached view/bitmap references are dropped rather than explicitly recycled while the Android render thread might still use them. No 50-image decode or memory LRU preload exists. At allowed sizes, one 19-image deck and one 50-recipe cookbook contain up to 302 MiB of image files. Deferred cleanup can leave two deck and two cookbook generations (604 MiB) in play, so generation arithmetic alone does not enforce the limit. The cache now admits every image or index staging operation against the combined 480 MiB disk budget before any download/write. Accounting includes committed images/indices and image/index `.tmp` files. The shared `OfflineAssets.class` lock spans each complete collection's asset verification/download through durable index save, across Activity instances; trim loads both keep sets and deletes under that same lock. Each image reserves its full per-file maximum (8 MiB deck / 1.5 MiB cookbook), and indices reserve their encoded byte length. Downloads stream through one 8192-byte RAM buffer with a per-file check before each write; no extra disk download buffer exists. Budget failure leaves authoritative indices and existing referenced assets in place. Pruning runs before and after synchronization and removes interrupted/unreferenced staging while retaining both indices' assets. The gateway retains unreferenced uploaded assets; later owner-controlled gateway cleanup is still a follow-up.
 
 ## Blocking review fixes (October 14, 2026)
 
-The previous two cache blockers and the final independent P2 transaction/trim race are addressed below. The final follow-up changes only Android transaction/cancellation logic, production-method regressions and validation/deployment documentation. Stable weekly IDs, deck/API/auth contracts, gateway, catalog, renderer, Original photos behavior, and polling order remain unchanged. No commit, push, live change, owner credential access or router/debugging operation was performed in this follow-up.
+The previous two cache blockers and the final independent P2 transaction/trim race are addressed below. The final follow-up changes only Android transaction/cancellation logic, production-method regressions and validation/deployment documentation. Stable weekly IDs, deck/API/auth contracts, gateway, catalog, renderer, Original photos behavior, and polling order remain unchanged.
 
 1. **Unchanged revision integrity:** `syncCookbook` calls the production `verifyImage` (SHA-256 plus decoded dimensions) before considering any referenced image complete. Every sync rechecks bytes, including the first sync of a process and same-length changes after an earlier successful verification. A displayed cookbook image that fails pixel decoding is marked invalid; that marker prevents the fast path and forces a verified redownload through `cacheImage`. Failed repairs retain the existing file until a verified, fsynced staging file can atomically replace it.
 2. **Incremental combined budget:** `cacheImage` and `save` use `OfflineAssets.stage`; synchronized admission reserves enough capacity for the whole staging file before connection/open/write. Interrupted staging bytes and both JSON indices are counted. Asset/size/hash/dimension or budget failures cannot replace an authoritative index or delete its existing asset as part of staging. Cleanup loads both keep sets under the same lock. Private per-instance budget/per-file defaults are reflected by the host tests only to scale the 604 MiB scenario; there is no user/API configuration or changed production limit.
@@ -70,50 +70,25 @@ The nine previously passing regressions cover:
 
 Four added regressions use two actual `MainActivity` subclasses sharing one directory. Deck tests invoke real `poll` on its real worker; cookbook tests invoke real `syncCookbook`. The host subclass pauses the actual `save` directory lookup after all incoming assets have downloaded and before index publication. A second Activity invokes actual `trimCache` on another thread. Tests require it to block until commit, then check the published index, all incoming files and the other collection's assets. The same schedule also invokes actual `onDestroy` for each collection; interruption must abort, let trim finish, preserve both old indices and all their asset bytes, and prune incoming orphans. Transport/framework shims are unchanged; no transaction/cache implementation is duplicated. These four cases have been type checked but cannot be claimed as runtime passes in this sandbox.
 
-## Current validation results and exact commands
+## Recorded validation and portable commands
 
-JDK: `/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home`. Python: `/Users/hermy/.hermes/household/meal-planning/venv/bin/python`. SDK jar: `/Users/hermy/.hermes/cache/scratch/framebot-sdk/platforms/android-23/android.jar`. No owner build config/key was read.
+Final parent validation passed **54 root tests, 4 protocol tests, all 13 production-cache regressions and the navigation harness**, and a real **API 23 unsigned APK build**. Fifty recipes rendered in private test evidence; local HTTP import/readback verified 100 asset references and unchanged weekly deck. Production and host sources passed API 23/JDK 17 source-8 type checking, and Python runner syntax and `git diff --check` passed. Earlier scratch-permission failures were superseded by these completed results.
 
-Parent reports that the preceding cache fixes passed **54 root Python tests + 4 protocol tests + all 9 executable Java cache regressions**, and that a **real API 23 unsigned APK build passed**. Those are completed parent validations, not outstanding SDK/test blockers. They precede this final transaction-race patch. Signing, device installation/visual checks and remote merge remain unperformed.
-
-| Check | Actual result for the final transaction-race patch |
-| --- | --- |
-| Existing protocol tests | **4 passed**, 0.302 seconds |
-| Production Android source type checking against API 23 | **Passed**, JDK 17/source 8; compiler stopped after FLOW analysis without generating class files |
-| Production + host regression source type checking | **Passed**; same no-output FLOW analysis; expected source-8 bootstrap-classpath warning |
-| Python runner syntax | **Passed** in memory, no bytecode/temp files |
-| Executable Java regressions (now 13 cache cases + navigation/cache harness) | Attempt blocked at new scratch directory creation: `PermissionError: [Errno 1] Operation not permitted`. No classes/fixtures generated and no red/green runtime outcome claimed for this patch; parent rerun required |
-| Root Python renderer/API/socket suite | Not rerun for this Android-only patch; parent previously passed **54 root tests**, separately from the **4 protocol tests** |
-| Actual catalog/HTTP readback | Parent reports 50 actual recipes rendered and all 100 external catalog references verified; catalog/renderer were not opened or changed here |
-| API 23 unsigned APK | Parent's preceding real build **passed**; rebuild required for this final patch |
-| Signing/device installation/Original photos/remote merge | **Not performed** |
-| `git diff --check` | **Passed** |
-
-The attempted Java command (failed at scratch directory creation):
+These commands use obvious caller-supplied tool/scratch paths, not private historical locations:
 
 ```sh
-/Users/hermy/.hermes/household/meal-planning/venv/bin/python -B tests/run_java_cache_tests.py \
-  --work-dir /Users/hermy/.hermes/cache/scratch/framebot-final-cache-race-tests \
-  --jdk /opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home \
-  --android-jar /Users/hermy/.hermes/cache/scratch/framebot-sdk/platforms/android-23/android.jar
-```
-
-The successful protocol command:
-
-```sh
-TMPDIR=/Users/hermy/.hermes/cache/scratch \
-  /Users/hermy/.hermes/household/meal-planning/venv/bin/python -B -m unittest discover -s tools -p 'test_*.py'
-```
-
-The successful no-output production type-check command:
-
-```sh
-/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/bin/javac \
-  -proc:none -XDshould-stop.ifNoError=FLOW -source 8 -target 8 \
-  -classpath /Users/hermy/.hermes/cache/scratch/framebot-sdk/platforms/android-23/android.jar \
+PYTHON=/path/to/python-with-render-deps
+SCRATCH=/path/to/writable/scratch
+mkdir -p "$SCRATCH"
+export TMPDIR="$SCRATCH"
+"$PYTHON" -B -m unittest discover -p 'test_*.py'
+"$PYTHON" -B -m unittest discover -s tools -p 'test_*.py'
+"$PYTHON" -B tests/run_java_cache_tests.py \
+  --work-dir "$SCRATCH" --jdk /path/to/jdk17 \
+  --android-jar /path/to/android-23/android.jar
+/path/to/jdk17/bin/javac -proc:none -XDshould-stop.ifNoError=FLOW \
+  -source 8 -target 8 -classpath /path/to/android-23/android.jar \
   android/src/com/ian/frame/*.java tests/java/com/ian/frame/BuildConfig.java
 ```
 
-Host type checking used the same flags and jar, with all `.java` sources under `android/src` and `tests/java` supplied in one invocation; no class files were generated. Both checks emitted only the expected source-8 bootstrap-classpath warning.
-
-Parent should rerun the exact Java command above in a writable scratch context and rebuild the unsigned API 23 APK after this final patch. The root suite's preceding pass remains recorded; use `TMPDIR` inside the scratch root for any new Python suite run. No alternate system-temp directory was used, and no sandbox escalation was requested. Existing deployment/build/access procedures remain in [docs/COOKBOOK_DEPLOYMENT.md](docs/COOKBOOK_DEPLOYMENT.md).
+Host type checking also supplies all Java sources under `android/src` and `tests/java`; FLOW analysis generates no class files and emits the expected source-8 bootstrap-classpath warning. Host validation does not establish physical display, installation, offline restart or HOME behavior. See [generic deployment instructions](docs/COOKBOOK_DEPLOYMENT.md).
