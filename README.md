@@ -1,8 +1,47 @@
 # Hermes Frame
 
+## Start here
+
+There are two Android apps with similar names. Check the name in Android Settings → Apps before installing anything.
+
+| What you have | Where to start |
+| --- | --- |
+| **Home Frame** (`com.ian.frame.home`) and a paired Mac | [Update over Wi-Fi](#update-home-frame-over-wi-fi) |
+| A replacement Mac or frame for **Home Frame** | [Set up Home Frame](#set-up-home-frame) using the private recovery archive |
+| A new checkout of this repository | [Set up the original launcher](#set-up-the-original-launcher) (`com.ian.frame`) |
+
+This repository contains the original Hermes Frame launcher and gateway. The newer Home Frame app has its own source, FrameHub service and signing identity in the owner's encrypted backup. **Cloning this repository alone cannot restore Home Frame.** Keep the two projects separate. The older build and wireless debugging instructions below apply only to the original launcher.
+
+### Update Home Frame over Wi-Fi
+
+1. On the Mac, open the private `FrameHub/README.md`. Check the last device check-in and installed version. Content changes do not require an Android release.
+2. For an app change, review the private Android source, increase the build number and follow the signing and test steps there. The Mac offers the signed update for six hours.
+3. On the frame, tap a photo and select **Install** with the new build number if shown. Alternatively, use **Settings → Check for Updates → Open installer**. Confirm **Install** in Android.
+4. Reopen Home Frame. Verify the expected version on the frame and a fresh check-in for that version on the Mac. An expired offer can be renewed for the same verified file. Normal updates keep pairing and require no debugging connection or reset.
+
+### Set up Home Frame
+
+1. Restore the encrypted FrameHub backup into a private staging directory. Verify the archived file hashes and restore the original keys, configuration, media, dependencies and signed release. Use the included README for the exact paths and tool versions. Keep them outside any checkout.
+2. Restore the gateway's reserved LAN address and certificate, then start the Mac login service. Check the secure connection and keep administration local to the Mac.
+3. If Home Frame is already installed, open it and check for a fresh sync before doing anything else. For a first installation, use the verified signed APK through an owner-authorized Android installer. The in-app updater requires an installed app. A frame with no supported installation route needs separate provisioning.
+4. If pairing is needed, use the frame's current Wi-Fi address to generate a short-lived code on the Mac. Enter it under **Settings → Connect to Mac mini** on the frame. Select **Home Frame** as the Home app if offered.
+5. Confirm live content, playback controls and the installed version. Check that the app reconnects after a normal restart. Cached photos alone do not establish connectivity.
+
+### Set up the original launcher
+
+Use a development Mac or a separate environment with a free gateway port. This older gateway uses HTTP. Keep it on a trusted, isolated network without internet port forwarding.
+
+1. Clone the repository, enter the checkout and choose a stable LAN address for the Mac. Install Python 3, JDK 17 and the Android SDK as described in [Build the APK](#build-the-apk).
+2. Follow [Fresh installation](#fresh-installation) once. Replace `YOUR_MAC_LAN_IP` with the Mac's address. Leave the gateway running and open a second terminal in the checkout. Run `/usr/bin/python3 -B framectl.py status`. A disconnected status is expected before the first frame poll.
+3. Build with the same gateway configuration. For an existing installation, preserve the original signer. For a brand-new app identity, use `/usr/bin/python3 -B build.py --unsigned`, then sign the aligned APK with your own protected Android key using the SDK's `apksigner`. Verify the signature for API 23 and back up the key privately. The unsigned APK cannot be installed.
+4. Install the signed APK on the intended device through an authorized Android installer, open the launcher and check that `status` reports `recently_connected`. Confirm a visible change with `/usr/bin/python3 -B framectl.py text "Setup" "Gateway connected" --id setup-test`. Remove the test card with `/usr/bin/python3 -B framectl.py remove setup-test`.
+5. Once verified, stop the foreground gateway with Control-C. Review and run `/usr/bin/python3 -B deploy_gateway.py` to start it at login. Check status again from `~/Library/Application Support/HermesFrame`. Choose the launcher as Home if desired and verify it after reboot.
+
+## Original launcher reference
+
 A working custom launcher for a humblestead PF1007L photo frame, plus a persistent Mac gateway that lets Hermes push content. The frame has a default clock and agent card; swipe between those and added text, photo, or HTML cards. New pushes can immediately select a card. Cached content works offline.
 
-## Version 1.9 / code 10 source
+### Version 1.9 / code 10 source
 
 This version adds a small local clock at the upper right of fullscreen photos while navigation is hidden, plus a fixed one-hour return from Cookbook or Meal Plan to Photos after no user input. It preserves display Auto/Lock/manual rotation, per-photo rotation and Fit/Fill, adaptive recipes, and the existing brightness settings. See [clock and recipe return behavior](docs/RELEASE_1_9.md) and [earlier display features](docs/RELEASE_1_8.md). Installation and publication require separate verification.
 
